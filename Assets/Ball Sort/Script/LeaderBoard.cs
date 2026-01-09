@@ -38,7 +38,7 @@ public class LeaderBoard : MonoBehaviour
     {
         if (string.IsNullOrEmpty(PlayFabSettings.staticSettings.TitleId))
         {
-            PlayFabSettings.staticSettings.TitleId = "1B18D0"; // Your PlayFab Title ID
+            PlayFabSettings.staticSettings.TitleId = "1B18D0";
         }
 
         string customId;
@@ -66,21 +66,25 @@ public class LeaderBoard : MonoBehaviour
     {
         OnLoginComplete?.Invoke(true);
 
-        // Ensure username
-        string userName = UserNameGenerator.GetUserName();
-        SetUserDisplayName(userName);
+        if (!PlayerPrefs.HasKey("UserName"))
+        {
+            string autoName = "Player" + UnityEngine.Random.Range(1000, 9999);
+            SetUserDisplayName(autoName);
+        }
 
-        // Post score if exists
         int currentLevel = PlayerPrefs.GetInt("CurrentLevel", 0);
         if (currentLevel > 0)
         {
             PostHighScore(currentLevel);
         }
+
         GetHighScores(100);
     }
 
+
     private void OnLoginFailure(PlayFabError error)
     {
+        Debug.LogError(error.GenerateErrorReport());
         OnLoginComplete?.Invoke(false);
     }
 
@@ -94,25 +98,34 @@ public class LeaderBoard : MonoBehaviour
             }
         };
 
-        PlayFabClientAPI.UpdatePlayerStatistics(request,
+        PlayFabClientAPI.UpdatePlayerStatistics(
+            request,
             result =>
             {
                 OnScorePosted?.Invoke(true);
-                GetHighScores(100); // refresh after posting score
+                GetHighScores(100);
             },
             error =>
             {
+                Debug.LogError(error.GenerateErrorReport());
                 OnScorePosted?.Invoke(false);
             });
     }
 
+    // ⭐ FIXED METHOD (THIS IS THE IMPORTANT PART)
     public void GetHighScores(int maxResults = 100)
     {
         var request = new GetLeaderboardRequest
         {
             StatisticName = leaderboardName,
             StartPosition = 0,
-            MaxResultsCount = maxResults
+            MaxResultsCount = maxResults,
+
+            // THIS LINE MAKES NAMES APPEAR
+            ProfileConstraints = new PlayerProfileViewConstraints
+            {
+                ShowDisplayName = true
+            }
         };
 
         PlayFabClientAPI.GetLeaderboard(request, OnGetLeaderboardSuccess, OnGetLeaderboardFailure);
@@ -125,14 +138,19 @@ public class LeaderBoard : MonoBehaviour
 
     private void OnGetLeaderboardFailure(PlayFabError error)
     {
+        Debug.LogError(error.GenerateErrorReport());
         OnLeaderboardReceived?.Invoke(null, null);
     }
 
     public void SetUserDisplayName(string displayName)
     {
-        var request = new UpdateUserTitleDisplayNameRequest { DisplayName = displayName };
+        var request = new UpdateUserTitleDisplayNameRequest
+        {
+            DisplayName = displayName
+        };
 
-        PlayFabClientAPI.UpdateUserTitleDisplayName(request,
+        PlayFabClientAPI.UpdateUserTitleDisplayName(
+            request,
             result =>
             {
                 OnDisplayNameSet?.Invoke(true);
@@ -141,6 +159,7 @@ public class LeaderBoard : MonoBehaviour
             },
             error =>
             {
+                Debug.LogError(error.GenerateErrorReport());
                 OnDisplayNameSet?.Invoke(false);
             });
     }
