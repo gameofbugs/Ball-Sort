@@ -3,19 +3,20 @@ using UnityEngine;
 
 public class Ball : MonoBehaviour
 {
-    [HideInInspector]public BalloColor currentBallColour;  //Store Ball Color
-                     public SpriteRenderer sr;             //Refrence of the SpriteRender
-                     public List<Sprite> colors;           //List Of Sprite Color
-    
+    [HideInInspector] public BalloColor currentBallColour;  //Store Ball Color
+    public SpriteRenderer sr;             //Refrence of the SpriteRender
+    public List<Sprite> colors;           //List Of Sprite Color
+
     //Generate Color of the Ball Acc to Index
     public void SetBallColor(int index)
     {
+        sr.sortingOrder = 1;
         currentBallColour = (BalloColor)index;
         sr.sprite = colors[index];
     }
 }
 public enum BalloColor
 {
-    Blue,Green,Yellow,Orange,Pink,Purple
+    Blue, Green, Yellow, Orange, Pink, Purple
 }
 

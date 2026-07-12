@@ -5,4 +5,16 @@
 [Bb]uilds/
 [Ll]ogs/
 UserSettings/
-.vs/
+
+*.csproj
+*.unityproj
+*.sln
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.vscode
+*.slnx

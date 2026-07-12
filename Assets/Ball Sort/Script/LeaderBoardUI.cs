@@ -65,7 +65,14 @@ public class LeaderBoardUI : MonoBehaviour
                 if (leaderBoardContents != null)
                 {
                     leaderBoardContents.rankText.text = (item.Position + 1).ToString();
-                    leaderBoardContents.playerNameText.text = item.DisplayName;
+                    if (item.DisplayName != null)
+                    {
+                        leaderBoardContents.playerNameText.text = item.DisplayName;
+                    }
+                    else
+                    {
+                        leaderBoardContents.playerNameText.text = "Player Name Does Not Exist";
+                    }
                     leaderBoardContents.scoreText.text = item.StatValue.ToString();
                 }
             }
@@ -96,7 +103,7 @@ public class LeaderBoardUI : MonoBehaviour
                 yield break;
             }
 
-            timer.text = string.Format("{0:D2}h:{1:D2}m:{2:D2}s",
+            timer.text = "Ends in: " + string.Format("{0:D2}h:{1:D2}m:{2:D2}s",
                 (int)remaining.TotalHours,
                 remaining.Minutes,
                 remaining.Seconds);
